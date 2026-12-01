@@ -1,16 +1,719 @@
-SELECT
-    pea.email_address,
-    pu.username,
-    pu.person_id,
-    pu.user_id,
-    to_char(auli.last_login_date, 'mm-dd-yyyy') last_login_date,
-    to_char(auli.last_login_date + 90, 'mm-dd-yyyy') access_expiry_date
-FROM
-    per_email_addresses pea
-JOIN per_users pu ON pea.person_id = pu.person_id
-LEFT JOIN ase_user_login_info auli ON pu.user_guid = auli.user_guid
-                                   AND auli.last_login_date >= trunc(sysdate) - :p_num_of_days
-WHERE
-    pu.username NOT LIKE '%@%'
-    AND pu.username NOT LIKE '%-SVC%'
-    AND (auli.last_login_date IS NULL OR auli.last_login_date < trunc(sysdate) - :p_num_of_days)
+#!/usr/bin/env python3
+"""Automatic OIC 3 connection migration, OAuth from .env, and original-IAR rollback.
+
+Outside Projects, non-scheduled, package-contained flows only for migration.
+Uses the declared PackageRs update API with read-back verification.
+dry-run permits only OIC GET calls; token POST requests are authentication only.
+Schema validation does not establish live server behavior. See README-AUTO.txt.
+"""
+import argparse
+import copy
+import base64
+import uuid
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import sys
+import time
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote, urlencode, urlsplit, unquote, parse_qs
+from urllib.request import Request, build_opener, HTTPRedirectHandler
+import zipfile
+import io
+
+ROOT = '/ic/api/integration/v1'
+
+
+def field(obj, name, default=None):
+ if not isinstance(obj, dict):
+ return default
+ key = re.sub('[^a-z0-9]', '', name.lower())
+ return next((v for k, v in obj.items()
+ if re.sub('[^a-z0-9]', '', k.lower()) == key), default)
+
+
+def truth(value):
+ return value is True or str(value).lower() == 'true'
+
+
+def save(path, value):
+ path = Path(path)
+ tmp = path.with_suffix(path.suffix + '.tmp')
+ with tmp.open('w', encoding='utf-8') as f:
+ json.dump(value, f, indent=2)
+ f.flush()
+ os.fsync(f.fileno())
+ os.replace(tmp, path)
+
+
+def load(path):
+ return json.loads(Path(path).read_text(encoding='utf-8-sig'))
+
+
+def connections(meta):
+ deps = field(meta, 'dependencies', {})
+ values = field(deps, 'connections')
+ if not isinstance(values, list):
+ raise RuntimeError('Integration detail omitted dependencies.connections; cannot verify safely.')
+ return values
+
+
+def signature(meta):
+ """Check all connection IDs and their dependency roles, not just target presence."""
+ return sorted((str(field(c, 'id')), str(field(c, 'role', '')))
+ for c in connections(meta))
+
+
+def mapped_signature(meta, source, target):
+ return sorted((target if cid == source else cid, role)
+ for cid, role in signature(meta))
+
+
+def has_connection(meta, cid):
+ return any(field(c, 'id') == cid for c in connections(meta))
+
+
+def endpoint_signature(meta):
+ points = field(meta, 'endPoints', [])
+ return sorted((str(field(e, 'name')), str(field(e, 'role', '')),
+ str(field(field(e, 'connection', {}), 'id')))
+ for e in points)
+
+
+def matches(meta, original, source=None, target=None):
+ expected = signature(original) if source is None else mapped_signature(original, source, target)
+ if signature(meta) != expected:
+ return False
+ endpoints = endpoint_signature(original)
+ if source is not None:
+ endpoints = sorted((name, role, target if cid == source else cid)
+ for name, role, cid in endpoints)
+ return endpoint_signature(meta) == endpoints
+
+
+def ready(meta):
+ if truth(field(meta, 'scheduleApplicable', False)) or truth(field(meta, 'scheduleDefined', False)) or truth(field(meta, 'scheduleApplicableFlag', False)) or truth(field(meta, 'scheduleDefinedFlag', False)) or 'SCHEDULE' in str(field(meta, 'pattern', '')).upper():
+ raise RuntimeError('Scheduled integration found. This script is scoped to non-scheduled integrations.')
+ if field(meta, 'status') not in ('ACTIVATED', 'CONFIGURED'):
+ raise RuntimeError('Integration must be ACTIVATED or CONFIGURED, not ' + str(field(meta, 'status')))
+ if truth(field(meta, 'lockedFlag', False)) or truth(field(meta, 'tempCopyExists', False)):
+ raise RuntimeError('Integration is locked or has a temporary edit copy.')
+ if field(meta, 'bartaBuiltBy') in ('BA', 'TA'):
+ raise RuntimeError('Accelerator requires separate handling.')
+
+
+class NoRedirect(HTTPRedirectHandler):
+ def redirect_request(self, req, fp, code, msg, headers, newurl):
+ return None
+
+
+class APIError(RuntimeError):
+ def __init__(self, message, status=None):
+ super().__init__(message)
+ self.status = status
+
+
+def read_env(path):
+ values = {}
+ for line_no, line in enumerate(Path(path).read_text(encoding='utf-8-sig').splitlines(), 1):
+ line = line.strip()
+ if not line or line.startswith('#'):
+ continue
+ if line.startswith('export '):
+ line = line[7:].lstrip()
+ key, separator, value = line.partition('=')
+ key, value = key.strip(), value.strip()
+ if not separator or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', key):
+ raise ValueError(f'Invalid .env assignment at line {line_no}.')
+ if key in values:
+ raise ValueError(f'Duplicate .env key at line {line_no}.')
+ if value.startswith(('"', "'")):
+ matched = re.fullmatch(r"(['\"])(.*?)\1(?:\s+#.*)?", value)
+ if not matched:
+ raise ValueError(f'Invalid quoted .env value at line {line_no}.')
+ value = matched.group(2)
+ else:
+ value = re.split(r'\s+#', value, maxsplit=1)[0].rstrip()
+ values[key] = value
+ return values
+
+
+def required(env, *keys):
+ for key in keys:
+ if env.get(key):
+ return env[key]
+ raise ValueError('Missing .env setting: ' + keys[0])
+
+
+def configuration(env):
+ raw_url = required(env, 'OIC_BASE_URL', 'OIC_INSTANCE_URL', 'OIC_URL', 'BASE_URL')
+ parts = urlsplit(raw_url)
+ if parts.scheme != 'https' or not parts.hostname or parts.username or parts.password:
+ raise ValueError('OIC_BASE_URL must be an HTTPS OIC design URL without embedded credentials.')
+ instance = env.get('OIC_INTEGRATION_INSTANCE') or env.get('OIC_INSTANCE_NAME') or env.get('INTEGRATION_INSTANCE')
+ instance = instance or parse_qs(parts.query).get('integrationInstance', [None])[0]
+ if not instance:
+ raise ValueError('Set OIC_INTEGRATION_INSTANCE to the Service instance value from OIC About, or include integrationInstance in the URL.')
+ cfg = {'base_url': parts.scheme + '://' + parts.netloc,
+ 'integration_instance': instance,
+ 'old_connection_id': required(env, 'OLD_CONNECTION_ID', 'OIC_OLD_CONNECTION_ID'),
+ 'oauth_connection_id': required(env, 'NEW_CONNECTION_ID', 'OIC_NEW_CONNECTION_ID', 'OAUTH_CONNECTION_ID'),
+ 'poll_timeout_seconds': int(env.get('OIC_POLL_TIMEOUT_SECONDS', '900')),
+ 'replacement_timeout_seconds': int(env.get('OIC_REPLACEMENT_TIMEOUT_SECONDS', '45'))}
+ if cfg['old_connection_id'] == cfg['oauth_connection_id']:
+ raise ValueError('Old and new connection IDs must differ.')
+ if min(cfg['poll_timeout_seconds'], cfg['replacement_timeout_seconds']) < 1:
+ raise ValueError('Timeout values must be positive.')
+ return cfg
+
+
+class OAuth:
+ """Client-credentials access tokens kept only in memory; reacquire on expiry."""
+ def __init__(self, env):
+ self.url = required(env, 'OIC_TOKEN_URL', 'OAUTH_TOKEN_URL', 'TOKEN_URL')
+ parts = urlsplit(self.url)
+ if parts.scheme != 'https' or not parts.hostname or parts.username or parts.password or parts.query or parts.fragment:
+ raise ValueError('OIC_TOKEN_URL must be an HTTPS token endpoint without credentials or a query.')
+ self.client = required(env, 'OIC_CLIENT_ID', 'OAUTH_CLIENT_ID', 'CLIENT_ID')
+ self.secret = required(env, 'OIC_CLIENT_SECRET', 'OAUTH_CLIENT_SECRET', 'CLIENT_SECRET')
+ self.scope = required(env, 'OIC_SCOPE', 'OAUTH_SCOPE', 'SCOPE')
+ self.method = env.get('OIC_CLIENT_AUTH_METHOD', 'client_secret_basic')
+ if self.method not in ('client_secret_basic', 'client_secret_post'):
+ raise ValueError('OIC_CLIENT_AUTH_METHOD must be client_secret_basic or client_secret_post.')
+ if env.get('OIC_GRANT_TYPE', 'client_credentials') != 'client_credentials':
+ raise ValueError('This script uses the OAuth client_credentials grant.')
+ self.opener = build_opener(NoRedirect())
+ self.cached = None
+ self.deadline = 0
+
+ def token(self, force=False):
+ if self.cached and not force and time.monotonic() < self.deadline:
+ return self.cached
+ form = {'grant_type': 'client_credentials', 'scope': self.scope}
+ headers = {'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json'}
+ if self.method == 'client_secret_basic':
+ credentials = (self.client + ':' + self.secret).encode('utf-8')
+ headers['Authorization'] = 'Basic ' + base64.b64encode(credentials).decode('ascii')
+ else:
+ form.update(client_id=self.client, client_secret=self.secret)
+ request = Request(self.url, data=urlencode(form).encode('utf-8'), headers=headers, method='POST')
+ try:
+ with self.opener.open(request, timeout=60) as response:
+ result = json.loads(response.read())
+ except HTTPError as exc:
+ status = exc.code
+ exc.close()
+ raise APIError(f'Token request returned HTTP {status}; check OAuth application, credentials, scope and client authentication method.', status) from None
+ except (URLError, TimeoutError, ValueError):
+ raise APIError('Token request failed or did not return valid JSON. No credentials or server response body were logged.') from None
+ token = result.get('access_token')
+ if not isinstance(token, str) or not token or result.get('token_type', 'Bearer').lower() != 'bearer':
+ raise APIError('Token endpoint did not return a Bearer access token.')
+ lifetime = float(result.get('expires_in', 300))
+ if lifetime <= 0:
+ raise APIError('Token endpoint returned an expired token.')
+ self.cached = token
+ self.deadline = time.monotonic() + max(0, lifetime - min(60, lifetime / 10))
+ return token
+
+
+class OIC:
+ def __init__(self, cfg, oauth):
+ self.cfg, self.oauth = cfg, oauth
+ self.base = cfg['base_url']
+ self.opener = build_opener(NoRedirect())
+ self.read_only = False
+
+ def call(self, method, path, body=None, query=None, override=None, binary=False, upload=None):
+ if self.read_only and method != 'GET':
+ raise APIError('Dry-run guard blocked an OIC mutation: ' + method + ' ' + path)
+ parts = urlsplit(path)
+ if parts.scheme or parts.netloc or parts.query or parts.fragment or not path.startswith(ROOT + '/') or '..' in unquote(path).split('/'):
+ raise ValueError('API path must be relative to the OIC integration API.')
+ params = dict(query or {})
+ params['integrationInstance'] = self.cfg['integration_instance']
+ headers = {'Accept': 'application/octet-stream' if binary else 'application/json'}
+ data = None
+ if upload is not None:
+ boundary = '----OICMigration' + uuid.uuid4().hex
+ data = (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="original.iar"\r\n'
+ 'Content-Type: application/octet-stream\r\n\r\n').encode() + upload
+ data += (f'\r\n--{boundary}\r\nContent-Disposition: form-data; name="type"\r\n\r\n'
+ f'application/octet-stream\r\n--{boundary}--\r\n').encode()
+ headers['Content-Type'] = 'multipart/form-data; boundary=' + boundary
+ elif body is not None:
+ data = json.dumps(body).encode('utf-8')
+ headers['Content-Type'] = 'application/json;charset=utf-8'
+ if override:
+ headers['X-HTTP-Method-Override'] = override
+ for attempt in range(2):
+ headers['Authorization'] = 'Bearer ' + self.oauth.token(force=attempt == 1)
+ request = Request(self.base + path + '?' + urlencode(params), data=data, headers=headers, method=method)
+ try:
+ with self.opener.open(request, timeout=120) as response:
+ raw = response.read()
+ if binary:
+ return raw
+ return json.loads(raw) if raw.strip() else {}
+ except HTTPError as exc:
+ status = exc.code
+ exc.close()
+ if status == 401 and attempt == 0:
+ continue # Only authentication rejection is retried, with a new token.
+ if 300 <= status < 400:
+ raise APIError('OIC redirected this call. Set OIC_BASE_URL to its DESIGN URL; redirects are not followed with credentials.', status) from None
+ raise APIError(f'OIC HTTP {status}: {method} {path}. Inspect OIC logs; response bodies are not printed.', status) from None
+ except (URLError, TimeoutError):
+ raise APIError('OIC transport error/timeout: server outcome may be unknown. Use the saved run folder for recovery.') from None
+
+ def detail(self, iid):
+ return self.call('GET', ROOT + '/integrations/' + quote(iid, safe=''))
+
+ def wait(self, iid, condition, timeout=None):
+ deadline = time.monotonic() + (timeout or self.cfg['poll_timeout_seconds'])
+ while True:
+ current = self.detail(iid)
+ if condition(current):
+ return current
+ if time.monotonic() >= deadline:
+ raise APIError(f'{iid}: timed out waiting for OIC; last status was {field(current, "status")}.')
+ time.sleep(3)
+
+ def set_status(self, iid, desired):
+ current = self.detail(iid)
+ if field(current, 'status') == desired:
+ return current
+ # For an interrupted asynchronous lifecycle call, let it settle first.
+ if 'PROGRESS' in str(field(current, 'status', '')).upper() or str(field(current, 'status', '')).upper() in ('ACTIVATING', 'DEACTIVATING'):
+ current = self.wait(iid, lambda x: field(x, 'status') in ('ACTIVATED', 'CONFIGURED', 'FAILEDACTIVATION', 'FAILEDDEACTIVATION'))
+ if field(current, 'status') == desired:
+ return current
+ self.call('POST', ROOT + '/integrations/' + quote(iid, safe=''),
+ {'status': desired}, query={'enableAsyncActivationMode': 'true', 'deleteEventSubscriptionFlag': 'false'}, override='PATCH')
+ result = self.wait(iid, lambda x: field(x, 'status') == desired or 'FAIL' in str(field(x, 'status', '')).upper())
+ if field(result, 'status') != desired:
+ raise APIError(f'{iid}: OIC lifecycle failed: {field(result, "status")}.')
+ return result
+
+ def replace(self, row):
+ """Use the declared PackageRs dependency-update request, not IntegrationRs."""
+ original = row['original']
+ source, target = self.cfg['old_connection_id'], self.cfg['oauth_connection_id']
+ self.call('POST', ROOT + '/packages/' + quote(row['package_name'], safe=''),
+ package_payload(row, source, target), override='PATCH')
+ return self.wait(row['id'], lambda x: field(x, 'status') == 'CONFIGURED' and matches(x, original, source, target),
+ self.cfg['replacement_timeout_seconds'])
+
+ def restore(self, row, archive):
+ self.call('PUT', ROOT + '/integrations/archive', upload=archive)
+ return self.wait(row['id'], lambda x: field(x, 'status') == 'CONFIGURED' and matches(x, row['original']))
+
+
+def verify_connections(api):
+ identities = []
+ for cid in (api.cfg['old_connection_id'], api.cfg['oauth_connection_id']):
+ meta = api.call('GET', ROOT + '/connections/' + quote(cid, safe=''), query={'expand': 'adapter'})
+ if field(meta, 'status') != 'CONFIGURED' or truth(field(meta, 'lockedFlag', False)):
+ raise ValueError(cid + ': connection must be Configured and unlocked.')
+ adapter = field(meta, 'adaptertype') or field(meta, 'adapter') or {}
+ adapter_id = field(adapter, 'id') or field(adapter, 'name') or field(meta, 'adapterId')
+ role = field(meta, 'role')
+ if not adapter_id or not role:
+ raise ValueError(cid + ': API omitted adapter identity/role; cannot confirm compatibility.')
+ identities.append((adapter_id, role))
+ if identities[0] != identities[1]:
+ raise ValueError('Old and new connections must use the same adapter and connection role.')
+
+
+def check_archive(folder, row):
+ relative = Path(row['backup'])
+ if relative.name != row['backup'] or relative.is_absolute():
+ raise ValueError('Invalid backup filename in journal.')
+ data = (folder / relative).read_bytes()
+ if hashlib.sha256(data).hexdigest() != row['backup_sha256']:
+ raise ValueError('Backup checksum mismatch; refusing changes.')
+ with zipfile.ZipFile(io.BytesIO(data)) as archive:
+ if archive.testzip() is not None:
+ raise ValueError('Backup IAR failed integrity check.')
+ return data
+
+
+def write_phase(folder, journal, row, phase):
+ row['phase'] = phase
+ save(folder / 'journal.json', journal)
+
+
+def backup_plan(api, folder, only, contract):
+ rows = discover_supported(api, only, contract)
+ require_supported(rows)
+ journal = {'format': 3, 'config': api.cfg, 'integrations': rows}
+ for index, row in enumerate(rows):
+ data = api.call('GET', ROOT + '/integrations/' + quote(row['id'], safe='') + '/archive', binary=True)
+ with zipfile.ZipFile(io.BytesIO(data)) as archive:
+ if not archive.namelist() or archive.testzip() is not None:
+ raise ValueError('Exported archive failed integrity check.')
+ row['backup'] = f'{index:04d}.iar'
+ row['backup_sha256'] = hashlib.sha256(data).hexdigest()
+ (folder / row['backup']).write_bytes(data)
+ save(folder / 'journal.json', journal)
+ return journal
+
+
+def rollback_one(api, folder, journal, row, automatic=False):
+ # Restore the exported ORIGINAL version, not a global new-ID -> old-ID swap.
+ archive = check_archive(folder, row)
+ before = api.detail(row['id'])
+ if truth(field(before, 'lockedFlag', False)) or truth(field(before, 'tempCopyExists', False)):
+ raise APIError(row['id'] + ': close the integration editor before rollback.')
+ if row['phase'] == 'migrated' and field(before, 'lastUpdated') != row.get('verified_last_updated'):
+ raise APIError(row['id'] + ': changed since migration; rollback stopped to avoid overwriting later edits.')
+ write_phase(folder, journal, row, 'rollback_started')
+ api.set_status(row['id'], 'CONFIGURED')
+ write_phase(folder, journal, row, 'rollback_import_requested')
+ api.restore(row, archive)
+ api.set_status(row['id'], field(row['original'], 'status'))
+ final = api.detail(row['id'])
+ if not matches(final, row['original']) or field(final, 'status') != field(row['original'], 'status'):
+ raise APIError(row['id'] + ': original references/activation could not be verified after restore.')
+ row['verified_last_updated'] = field(final, 'lastUpdated')
+ write_phase(folder, journal, row, 'recovered_after_failure' if automatic else 'rolled_back')
+ print(row['id'] + ': original backup and activation state restored.')
+
+
+def migrate_one(api, folder, journal, row):
+ original = row['original']
+ before = api.detail(row['id'])
+ ready(before)
+ old, new = api.cfg['old_connection_id'], api.cfg['oauth_connection_id']
+ if row['phase'] == 'planned':
+ if not matches(before, original) or field(before, 'status') != field(original, 'status') or field(before, 'lastUpdated') != field(original, 'lastUpdated'):
+ raise APIError(row['id'] + ': changed since backup/preview. Create a fresh run before migration.')
+ elif not (matches(before, original) or matches(before, original, old, new)):
+ raise APIError(row['id'] + ': unexpected references; use rollback for this saved run.')
+ write_phase(folder, journal, row, 'migration_started')
+ api.set_status(row['id'], 'CONFIGURED')
+ write_phase(folder, journal, row, 'inactive')
+ current = api.detail(row['id'])
+ if not matches(current, original, old, new):
+ write_phase(folder, journal, row, 'replacement_requested')
+ api.replace(row)
+ write_phase(folder, journal, row, 'replacement_verified')
+ api.set_status(row['id'], field(original, 'status'))
+ final = api.detail(row['id'])
+ if not matches(final, original, old, new) or field(final, 'status') != field(original, 'status'):
+ raise APIError(row['id'] + ': final references/activation do not match expected values.')
+ row['verified_last_updated'] = field(final, 'lastUpdated')
+ write_phase(folder, journal, row, 'migrated')
+ print(row['id'] + ': migrated; ' + str(field(final, 'status')))
+
+
+def schema_shape(schema, contract):
+ """Resolve local refs/allOf for declared-property checks on our small payload."""
+ if '$ref' in schema:
+ target = contract
+ for key in schema['$ref'].removeprefix('#/').split('/'):
+ target = target[key]
+ return schema_shape(target, contract)
+ result = dict(schema)
+ result['properties'] = dict(schema.get('properties', {}))
+ result['required'] = list(schema.get('required', []))
+ for part in schema.get('allOf', []):
+ expanded = schema_shape(part, contract)
+ result['properties'].update(expanded.get('properties', {}))
+ result['required'].extend(expanded.get('required', []))
+ result.setdefault('type', expanded.get('type', 'object'))
+ return result
+
+
+def validate_payload(value, contract, schema, location='$'):
+ """Strict declared-field/type/required checks; not a general OpenAPI validator."""
+ schema = schema_shape(schema, contract)
+ kind = schema.get('type')
+ types = {'object': dict, 'array': list, 'string': str, 'integer': int, 'boolean': bool, 'number': (int, float)}
+ if kind in types and not isinstance(value, types[kind]):
+ raise ValueError('Payload type differs from OpenAPI at ' + location)
+ if isinstance(value, dict):
+ for key in schema.get('required', []):
+ if key not in value:
+ raise ValueError('Required OpenAPI field missing: ' + location + '.' + key)
+ for key, item in value.items():
+ if key not in schema.get('properties', {}):
+ raise ValueError('Field not declared in supplied OpenAPI: ' + location + '.' + key)
+ validate_payload(item, contract, schema['properties'][key], location + '.' + key)
+ elif isinstance(value, list):
+ for i, item in enumerate(value):
+ validate_payload(item, contract, schema['items'], location + '[' + str(i) + ']')
+ if 'enum' in schema and value not in schema['enum']:
+ raise ValueError('Value is outside OpenAPI enum at ' + location)
+
+
+def validate_contract(contract):
+ path = ROOT + '/packages/{packagename}'
+ op = contract['paths'][path]['post']
+ request = op['requestBody']['content']['application/json']['schema']
+ if request.get('$ref') != '#/components/schemas/PackageRs':
+ raise ValueError('Unexpected package-update request schema in supplied OpenAPI.')
+ item = schema_shape(contract['components']['schemas']['IntegrationBaseResource'], contract)
+ if 'dependencies' not in item['properties']:
+ raise ValueError('Supplied OpenAPI does not declare package integration dependencies.')
+ headers = [p['name'] for p in op['parameters'] if p['in'] == 'header' and p.get('required')]
+ if headers != ['X-HTTP-Method-Override']:
+ raise ValueError('Unexpected required package-update headers; review supplied OpenAPI.')
+ previous = schema_shape(contract['components']['schemas']['IntegrationRs'], contract)
+ if 'dependencies' in previous['properties']:
+ raise ValueError('Specification differs from inspected version; reassess replacement contract.')
+ return {'title': contract['info']['title'], 'version': contract['info']['version'],
+ 'replacement_method': 'POST', 'replacement_path': path,
+ 'request_schema': 'PackageRs -> integrations[] -> IntegrationBaseResource -> dependencies.connections[]',
+ 'required_header': 'X-HTTP-Method-Override', 'header_value_used': 'PATCH',
+ 'old_per_integration_replacement_removed': True,
+ 'validation_scope': 'declared properties/types/required fields and request path, not proof of live server behavior',
+ 'lifecycle_schema_note': 'IntegrationRs omits status; lifecycle uses the documented status body from Oracle lifecycle examples.'}
+
+
+def package_payload(row, source, target):
+ original = row['original']
+ return {'integrations': [{'id': row['id'], 'code': field(original, 'code'),
+ 'version': field(original, 'version'),
+ 'dependencies': {'connections': [
+ {'id': target if field(c, 'id') == source else field(c, 'id')}
+ for c in connections(original)]}}]}
+
+
+def integration_id(meta):
+ return field(meta, 'id') or (str(field(meta, 'code')) + '|' + str(field(meta, 'version')))
+
+
+def discover_supported(api, only, contract):
+ rows, seen, offset, package_cache = [], set(), 0, {}
+ while True:
+ page = api.call('GET', ROOT + '/integrations', query={'limit': 100, 'offset': offset, 'orderBy': 'name'})
+ items = field(page, 'items')
+ if not isinstance(items, list):
+ raise APIError('Unexpected integration-list response.')
+ for item in items:
+ if field(item, 'projectId'):
+ continue
+ iid = integration_id(item)
+ if iid in seen:
+ raise APIError('Pagination repeated a version. Freeze design changes and repeat the dry run.')
+ seen.add(iid)
+ meta = api.detail(iid)
+ if field(meta, 'projectId') or not has_connection(meta, api.cfg['old_connection_id']):
+ continue
+ if only and iid not in only:
+ continue
+ row = {'id': iid, 'original': meta, 'phase': 'planned', 'blockers': [],
+ 'package_name': field(meta, 'packageName') or field(item, 'packageName')}
+ try:
+ ready(meta)
+ except RuntimeError as exc:
+ row['blockers'].append(str(exc))
+ if has_connection(meta, api.cfg['oauth_connection_id']):
+ row['blockers'].append('Already references both connection IDs; requires separate endpoint-level handling.')
+ name = row['package_name']
+ if not name:
+ row['blockers'].append('No package membership reported. Supplied OpenAPI declares no standalone connection replacement operation.')
+ else:
+ if name not in package_cache:
+ package_cache[name] = api.call('GET', ROOT + '/packages/' + quote(name, safe=''))
+ members = field(package_cache[name], 'integrations', [])
+ if iid not in {integration_id(x) for x in members}:
+ row['blockers'].append('Exact version not found in reported package membership.')
+ try:
+ validate_payload(package_payload(row, api.cfg['old_connection_id'], api.cfg['oauth_connection_id']),
+ contract, {'$ref': '#/components/schemas/PackageRs'})
+ except ValueError as exc:
+ row['blockers'].append(str(exc))
+ rows.append(row)
+ more = field(page, 'hasMore')
+ if (more is not None and not truth(more)) or (more is None and not items):
+ break
+ if not items:
+ raise APIError('Empty integration page with hasMore=true.')
+ offset += len(items)
+ if only and not set(only) <= {r['id'] for r in rows}:
+ raise ValueError('--only includes a version that does not reference the old connection outside Projects.')
+ return rows
+
+
+def require_supported(rows):
+ blocked = [r['id'] + ': ' + '; '.join(r['blockers']) for r in rows if r['blockers']]
+ if blocked:
+ raise APIError('No integrations changed. Resolve dry-run blockers first:\n' + '\n'.join(blocked))
+
+
+def report_row(row, cfg):
+ return {'id': row['id'], 'original_status': field(row['original'], 'status'),
+ 'package': row['package_name'], 'blockers': row['blockers'],
+ 'planned_steps': ['export original IAR', 'deactivate if active', 'update package dependency',
+ 'verify bindings', 'restore original activation'],
+ 'replacement_request': {'method': 'POST',
+ 'path': ROOT + '/packages/' + quote(row['package_name'], safe='') if row['package_name'] else None,
+ 'headers': {'X-HTTP-Method-Override': 'PATCH'},
+ 'body': package_payload(row, cfg['old_connection_id'], cfg['oauth_connection_id'])}}
+
+
+def check_journal_config(cfg, journal):
+ if journal.get('format') not in (2, 3):
+ raise ValueError('Unsupported journal format.')
+ for key in ('base_url', 'integration_instance', 'old_connection_id', 'oauth_connection_id'):
+ if cfg[key] != journal['config'][key]:
+ raise ValueError('.env setting differs from the saved journal: ' + key)
+
+
+def main():
+ parser = argparse.ArgumentParser(description='OIC 3 outside Projects: .env OAuth, automatic connection migration and archive rollback.')
+ parser.add_argument('mode', choices=('dry-run', 'preview', 'migrate', 'rollback', 'status'))
+ parser.add_argument('--dry-run', action='store_true', help='GET-only OIC planning; OAuth token POST is authentication only. No integration changes or IAR imports.')
+ parser.add_argument('--openapi', default=str(Path(__file__).with_name('openapi.json')), help='The exact OIC OpenAPI specification to validate against.')
+ parser.add_argument('--env', default='.env', help='Local OAuth and OIC settings file; never copied into the journal.')
+ parser.add_argument('--run', required=True, help='Backup/journal folder. Reuse the SAME folder to resume or roll back.')
+ parser.add_argument('--only', action='append', help='Optional exact CODE|VERSION for a pilot or selected rollback; repeat as needed.')
+ args = parser.parse_args()
+ contract = load(args.openapi)
+ contract_evidence = validate_contract(contract)
+ contract_evidence['source_sha256'] = hashlib.sha256(Path(args.openapi).read_bytes()).hexdigest()
+ env = read_env(args.env)
+ cfg = configuration(env)
+ api = OIC(cfg, OAuth(env))
+ folder = Path(args.run)
+ if args.mode == 'dry-run' or args.dry_run:
+ api.read_only = True
+ verify_connections(api)
+ if args.mode == 'rollback':
+ journal = load(folder / 'journal.json')
+ check_journal_config(cfg, journal)
+ rows = journal['integrations']
+ if args.only:
+ rows = [r for r in rows if r['id'] in args.only]
+ operations = [{'id': r['id'], 'action': 'restore original IAR and original activation',
+ 'original_status': field(r['original'], 'status'), 'phase': r['phase']}
+ for r in rows if r['phase'] not in ('planned', 'rolled_back', 'recovered_after_failure')]
+ report = {'dry_run': True, 'api_mutations_performed': 0, 'contract': contract_evidence,
+ 'rollback_plan': operations}
+ else:
+ rows = discover_supported(api, args.only, contract)
+ report = {'dry_run': True, 'api_mutations_performed': 0, 'contract': contract_evidence,
+ 'integrations': [report_row(r, cfg) for r in rows],
+ 'eligible': sum(not r['blockers'] for r in rows),
+ 'blocked': sum(bool(r['blockers']) for r in rows)}
+ for r in rows:
+ print(r['id'] + ': ' + ('BLOCKED: ' + '; '.join(r['blockers']) if r['blockers'] else 'ELIGIBLE via package ' + r['package_name']))
+ folder.mkdir(parents=True, exist_ok=True)
+ save(folder / 'dry-run-report.json', report)
+ print('DRY RUN: no OIC changes. Only OAuth token requests and OIC GET requests were allowed.')
+ print('Report: ' + str((folder / 'dry-run-report.json').resolve()))
+ return
+ if args.mode in ('rollback', 'status') and not (folder / 'journal.json').is_file():
+ raise ValueError('No saved journal found. Rollback requires the original migration run folder.')
+ folder.mkdir(parents=True, exist_ok=True)
+ lock = folder / '.running.lock'
+ descriptor = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+ os.close(descriptor)
+ try:
+ journal_path = folder / 'journal.json'
+ if journal_path.exists():
+ journal = load(journal_path)
+ check_journal_config(cfg, journal)
+ else:
+ verify_connections(api)
+ journal = backup_plan(api, folder, args.only, contract)
+ rows = journal['integrations']
+ if args.only:
+ if not set(args.only) <= {r['id'] for r in rows}:
+ raise ValueError('--only contains an ID outside this saved run.')
+ rows = [r for r in rows if r['id'] in args.only]
+ if args.mode == 'preview':
+ for row in rows:
+ print(row['id'], field(row['original'], 'status'), '->', cfg['oauth_connection_id'])
+ print(f'{len(rows)} versions backed up. No integration changes made.')
+ return
+ if args.mode == 'status':
+ for row in rows:
+ live = api.detail(row['id'])
+ ids = ','.join(str(field(c, 'id')) for c in connections(live))
+ print(row['id'], field(live, 'status'), row['phase'], ids)
+ return
+ if args.mode == 'migrate':
+ if journal['format'] != 3:
+ raise ValueError('Previous format-2 run: use it for rollback only. Create a NEW run for the package API.')
+ verify_connections(api)
+ require_supported(rows)
+ for row in rows:
+ validate_payload(package_payload(row, cfg['old_connection_id'], cfg['oauth_connection_id']), contract,
+ {'$ref': '#/components/schemas/PackageRs'})
+ for row in rows:
+ check_archive(folder, row) # Validate ALL backup files before any change.
+ if args.mode == 'migrate' and row['phase'] == 'planned':
+ current = api.detail(row['id'])
+ ready(current)
+ if not matches(current, row['original']) or field(current, 'lastUpdated') != field(row['original'], 'lastUpdated') or field(current, 'status') != field(row['original'], 'status'):
+ raise APIError(row['id'] + ': changed since backup; no batch changes started.')
+ selected = reversed(rows) if args.mode == 'rollback' else rows
+ for row in selected:
+ if args.mode == 'rollback':
+ if row['phase'] in ('planned', 'rolled_back', 'recovered_after_failure'):
+ continue
+ try:
+ rollback_one(api, folder, journal, row)
+ except BaseException as exc:
+ row['rollback_error'] = type(exc).__name__ + ': ' + str(exc)
+ save(journal_path, journal)
+ raise
+ else:
+ if row['phase'] == 'migrated':
+ continue
+ if row['phase'].startswith('rollback') or row['phase'] in ('rolled_back', 'recovered_after_failure'):
+ raise ValueError('This run has a rolled-back entry. Complete rollback and use a NEW run folder for another migration.')
+ try:
+ migrate_one(api, folder, journal, row)
+ except KeyboardInterrupt:
+ save(journal_path, journal)
+ raise
+ except Exception as exc:
+ row['migration_error'] = type(exc).__name__ + ': ' + str(exc)
+ save(journal_path, journal)
+ if row['phase'] != 'planned':
+ print('Migration failed; attempting to restore the current version from its original backup.', file=sys.stderr)
+ try:
+ rollback_one(api, folder, journal, row, automatic=True)
+ except Exception as recovery:
+ row['rollback_error'] = type(recovery).__name__ + ': ' + str(recovery)
+ save(journal_path, journal)
+ print('Automatic recovery did not complete. Use rollback with this same run folder after resolving OIC connectivity/lifecycle errors.', file=sys.stderr)
+ raise
+ print('Finished. Validate ERP transactions, tracing and event subscriptions before reopening upstream traffic.')
+ finally:
+ lock.unlink(missing_ok=True)
+
+
+if __name__ == '__main__':
+ try:
+ main()
+ except (Exception, KeyboardInterrupt) as exc:
+ print('STOPPED: ' + str(exc), file=sys.stderr)
+ sys.exit(1)
+
+
+# OIC Developer API DESIGN origin. Use the design URL, not a Fusion ERP URL.
+OIC_BASE_URL=https://YOUR-OIC-DESIGN-HOST
+# Service instance value shown under OIC About (not the instance OCID).
+OIC_INTEGRATION_INSTANCE=YOUR-SERVICE-INSTANCE-NAME
+
+# OAuth credentials authorized to administer OIC Developer APIs.
+OIC_TOKEN_URL=https://YOUR-IDENTITY-DOMAIN/oauth2/v1/token
+OIC_CLIENT_ID=YOUR-OIC-ADMIN-CLIENT-ID
+OIC_CLIENT_SECRET='YOUR-OIC-ADMIN-CLIENT-SECRET'
+OIC_SCOPE=YOUR-OIC-DEVELOPER-API-SCOPE
+OIC_CLIENT_AUTH_METHOD=client_secret_basic
+OIC_GRANT_TYPE=client_credentials
+
+# Existing compatible ERP connection identifiers; not connection display names.
+OLD_CONNECTION_ID=ERP_BASIC_CONNECTION_ID
+NEW_CONNECTION_ID=ERP_OAUTH_CONNECTION_ID
+
+OIC_POLL_TIMEOUT_SECONDS=900
+OIC_REPLACEMENT_TIMEOUT_SECONDS=45
