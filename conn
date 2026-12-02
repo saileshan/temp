@@ -1,38 +1,106 @@
-Connection Name,Package References,Package Count,Total Integration Usage,Package-wise Integration Usage
-AEE ADW FAWOWN DB CON,aee.faw.etl,1,24,aee.faw.etl: 24
-AEE ADW FDMOWN DB CON,aee.fdm.etl,1,2,aee.fdm.etl: 2
-AEE AR Miscellaneous Receipt SOAP CON,aee.inbound,1,1,aee.inbound: 1
-AEE ATP DB CON,aee.adhoc; aee.conversion; aee.extensions.aavm; aee.inbound; aee.inbound2; aee.malcloud; aee.oic.util; aee.outbound; aee.util,9,212,aee.adhoc: 3; aee.conversion: 5; aee.extensions.aavm: 30; aee.inbound: 104; aee.inbound2: 2; aee.malcloud: 1; aee.oic.util: 1; aee.outbound: 55; aee.util: 11
-AEE ATP OFS DB CON,aee.ofs.activities; aee.ofs.activities.status; aee.ofs.servicerequest; aee.ofs.tooltypes,4,5,aee.ofs.activities: 2; aee.ofs.activities.status: 1; aee.ofs.servicerequest: 1; aee.ofs.tooltypes: 1
-AEE ATP PaaS APPS DB CON,aee.faw.etl,1,1,aee.faw.etl: 1
-AEE ERP Adapter CON,aee.adhoc; aee.inbound; aee.inbound2; aee.outbound; aee.util,5,37,aee.adhoc: 2; aee.inbound: 30; aee.inbound2: 2; aee.outbound: 2; aee.util: 1
-AEE ERP Adapter OAuth CON,aee.conversion; aee.inbound; aee.outbound,3,17,aee.conversion: 4; aee.inbound: 12; aee.outbound: 1
-AEE ERP BI Report Schedule SOAP CON,aee.extensions.aavm; aee.inbound; aee.inbound2; aee.malcloud; aee.outbound; aee.util,6,12,aee.extensions.aavm: 1; aee.inbound: 4; aee.inbound2: 1; aee.malcloud: 1; aee.outbound: 1; aee.util: 4
-AEE ERP BI Reports External SOAP CON,aee.adhoc; aee.conversion; aee.extensions.aavm; aee.inbound; aee.inbound2; aee.malcloud; aee.outbound; aee.util,8,115,aee.adhoc: 1; aee.conversion: 3; aee.extensions.aavm: 2; aee.inbound: 65; aee.inbound2: 1; aee.malcloud: 1; aee.outbound: 39; aee.util: 3
-AEE ERP BICC CON,aee.faw.etl,1,1,aee.faw.etl: 1
-AEE ERP ESS SOAP CON,aee.inbound,1,1,aee.inbound: 1
-AEE ERP FND File Import Export SOAP CON,aee.inbound,1,1,aee.inbound: 1
-AEE ERP HCM Adapter OAuth CON,aee.conversion; aee.inbound,2,7,aee.conversion: 2; aee.inbound: 5
-AEE ERP REST CON,aee.adhoc; aee.conversion; aee.inbound; aee.inbound2; aee.outbound; aee.util,6,41,aee.adhoc: 5; aee.conversion: 9; aee.inbound: 22; aee.inbound2: 1; aee.outbound: 1; aee.util: 3
-AEE ERP UCM SOAP CON,aee.inbound; aee.outbound,2,8,aee.inbound: 7; aee.outbound: 1
-AEE FAW BIP BURST CON,aee.faw.etl,1,1,aee.faw.etl: 1
-AEE FAW BIP CON,aee.faw.etl; aee.fdm.etl,2,3,aee.faw.etl: 1; aee.fdm.etl: 2
-AEE FAW FTP CON,aee.faw.etl,1,1,aee.faw.etl: 1
-AEE FAW LOOKUP REST CON,aee.faw.etl,1,17,aee.faw.etl: 17
-AEE FAW Object Storage CON,aee.faw.etl; aee.fdm.etl,2,4,aee.faw.etl: 2; aee.fdm.etl: 2
-AEE FAW Utility Service CON,aee.faw.etl; aee.fdm.etl,2,20,aee.faw.etl: 18; aee.fdm.etl: 2
-AEE FFS oAuth CON,aee.ofs.activities; aee.ofs.maximo.inbound,2,9,aee.ofs.activities: 7; aee.ofs.maximo.inbound: 2
-AEE FFS oAuth Rest Conn,aee.ofs.activities,1,6,aee.ofs.activities: 6
-AEE FFS oAuth Trigger Conn,aee.ofs.servicerequest,1,1,aee.ofs.servicerequest: 1
-AEE MQ CONN,aee.ofs.activities; aee.ofs.activities.status; aee.ofs.servicerequest,3,6,aee.ofs.activities: 3; aee.ofs.activities.status: 2; aee.ofs.servicerequest: 1
-AEE Mule ObjectStorage CON,aee.objectstorage; aee.util,2,6,aee.objectstorage: 3; aee.util: 3
-AEE MULE REST CON,aee.inbound; aee.outbound,2,5,aee.inbound: 3; aee.outbound: 2
-AEE OCI Logging REST CON,aee.util,1,1,aee.util: 1
-AEE OCI Vault REST CON,aee.inbound,1,2,aee.inbound: 2
-AEE OIC File Server EDI FTP CON,aee.inbound; aee.outbound,2,17,aee.inbound: 3; aee.outbound: 14
-AEE OIC File Server FTP CON,aee.conversion; aee.inbound; aee.outbound; aee.util,4,35,aee.conversion: 17; aee.inbound: 12; aee.outbound: 4; aee.util: 2
-AEE OIC Internal REST CON,aee.extensions.aavm; aee.inbound; aee.inbound2; aee.maintainance; aee.oic.util; aee.outbound; aee.util,7,38,aee.extensions.aavm: 1; aee.inbound: 16; aee.inbound2: 1; aee.maintainance: 1; aee.oic.util: 2; aee.outbound: 10; aee.util: 7
-AEE OIC REST CON,aee.adhoc; aee.conversion; aee.extensions.aavm; aee.inbound; aee.inbound2; aee.malcloud; aee.objectstorage; aee.ofs.activities; aee.ofs.activities.status; aee.ofs.maximo.inbound; aee.ofs.tooltypes; aee.oic.util; aee.outbound; aee.util,14,237,aee.adhoc: 6; aee.conversion: 15; aee.extensions.aavm: 30; aee.inbound: 90; aee.inbound2: 2; aee.malcloud: 2; aee.objectstorage: 3; aee.ofs.activities: 7; aee.ofs.activities.status: 2; aee.ofs.maximo.inbound: 2; aee.ofs.tooltypes: 1; aee.oic.util: 2; aee.outbound: 52; aee.util: 23
-AEE OIC Timecard REST CON,aee.inbound; aee.outbound,2,5,aee.inbound: 2; aee.outbound: 3
-AEE Rest ObjectStorage CON,aee.util,1,1,aee.util: 1
-Mal ATP Cloud Trigger,aee.malcloud,1,3,aee.malcloud: 3
+Connection Name,Package Name,Integration Count,Status
+AEE ADW FAWOWN DB CON,aee.faw.etl,24,Draft
+AEE ADW FDMOWN DB CON,aee.fdm.etl,2,Configured
+AEE AR Miscellaneous Receipt SOAP CON,aee.inbound,1,Configured
+AEE ATP DB CON,aee.adhoc,3,Configured
+AEE ATP DB CON,aee.conversion,5,Configured
+AEE ATP DB CON,aee.extensions.aavm,30,Configured
+AEE ATP DB CON,aee.inbound,104,Configured
+AEE ATP DB CON,aee.inbound2,2,Configured
+AEE ATP DB CON,aee.malcloud,1,Configured
+AEE ATP DB CON,aee.oic.util,1,Configured
+AEE ATP DB CON,aee.outbound,55,Configured
+AEE ATP DB CON,aee.util,11,Configured
+AEE ATP OFS DB CON,aee.ofs.activities,2,Configured
+AEE ATP OFS DB CON,aee.ofs.activities.status,1,Configured
+AEE ATP OFS DB CON,aee.ofs.servicerequest,1,Configured
+AEE ATP OFS DB CON,aee.ofs.tooltypes,1,Configured
+AEE ATP PaaS APPS DB CON,aee.faw.etl,1,Configured
+AEE ERP Adapter CON,aee.adhoc,2,Configured
+AEE ERP Adapter CON,aee.inbound,30,Configured
+AEE ERP Adapter CON,aee.inbound2,2,Configured
+AEE ERP Adapter CON,aee.outbound,2,Configured
+AEE ERP Adapter CON,aee.util,1,Configured
+AEE ERP Adapter OAuth CON,aee.conversion,4,Configured
+AEE ERP Adapter OAuth CON,aee.inbound,12,Configured
+AEE ERP Adapter OAuth CON,aee.outbound,1,Configured
+AEE ERP BI Report Schedule SOAP CON,aee.extensions.aavm,1,Configured
+AEE ERP BI Report Schedule SOAP CON,aee.inbound,4,Configured
+AEE ERP BI Report Schedule SOAP CON,aee.inbound2,1,Configured
+AEE ERP BI Report Schedule SOAP CON,aee.malcloud,1,Configured
+AEE ERP BI Report Schedule SOAP CON,aee.outbound,1,Configured
+AEE ERP BI Report Schedule SOAP CON,aee.util,4,Configured
+AEE ERP BI Reports External SOAP CON,aee.adhoc,1,Configured
+AEE ERP BI Reports External SOAP CON,aee.conversion,3,Configured
+AEE ERP BI Reports External SOAP CON,aee.extensions.aavm,2,Configured
+AEE ERP BI Reports External SOAP CON,aee.inbound,65,Configured
+AEE ERP BI Reports External SOAP CON,aee.inbound2,1,Configured
+AEE ERP BI Reports External SOAP CON,aee.malcloud,1,Configured
+AEE ERP BI Reports External SOAP CON,aee.outbound,39,Configured
+AEE ERP BI Reports External SOAP CON,aee.util,3,Configured
+AEE ERP BICC CON,aee.faw.etl,1,Locked
+AEE ERP ESS SOAP CON,aee.inbound,1,Locked
+AEE ERP FND File Import Export SOAP CON,aee.inbound,1,Configured
+AEE ERP HCM Adapter OAuth CON,aee.conversion,2,Configured
+AEE ERP HCM Adapter OAuth CON,aee.inbound,5,Configured
+AEE ERP REST CON,aee.adhoc,5,Configured
+AEE ERP REST CON,aee.conversion,9,Configured
+AEE ERP REST CON,aee.inbound,22,Configured
+AEE ERP REST CON,aee.inbound2,1,Configured
+AEE ERP REST CON,aee.outbound,1,Configured
+AEE ERP REST CON,aee.util,3,Configured
+AEE ERP UCM SOAP CON,aee.inbound,7,Configured
+AEE ERP UCM SOAP CON,aee.outbound,1,Configured
+AEE FAW BIP BURST CON,aee.faw.etl,1,Configured
+AEE FAW BIP CON,aee.faw.etl,1,Configured
+AEE FAW BIP CON,aee.fdm.etl,2,Configured
+AEE FAW FTP CON,aee.faw.etl,1,Draft
+AEE FAW LOOKUP REST CON,aee.faw.etl,17,Configured
+AEE FAW Object Storage CON,aee.faw.etl,2,Configured
+AEE FAW Object Storage CON,aee.fdm.etl,2,Configured
+AEE FAW Utility Service CON,aee.faw.etl,18,Configured
+AEE FAW Utility Service CON,aee.fdm.etl,2,Configured
+AEE FFS oAuth CON,aee.ofs.activities,7,Configured
+AEE FFS oAuth CON,aee.ofs.maximo.inbound,2,Configured
+AEE FFS oAuth Rest Conn,aee.ofs.activities,6,Configured
+AEE FFS oAuth Trigger Conn,aee.ofs.servicerequest,1,Configured
+AEE MQ CONN,aee.ofs.activities,3,Configured
+AEE MQ CONN,aee.ofs.activities.status,2,Configured
+AEE MQ CONN,aee.ofs.servicerequest,1,Configured
+AEE MULE REST CON,aee.inbound,3,Locked
+AEE MULE REST CON,aee.outbound,2,Locked
+AEE Mule ObjectStorage CON,aee.objectstorage,3,Configured
+AEE Mule ObjectStorage CON,aee.util,3,Configured
+AEE OCI Logging REST CON,aee.util,1,Locked
+AEE OCI Vault REST CON,aee.inbound,2,Locked
+AEE OIC File Server EDI FTP CON,aee.inbound,3,Locked
+AEE OIC File Server EDI FTP CON,aee.outbound,14,Locked
+AEE OIC File Server FTP CON,aee.conversion,17,Configured
+AEE OIC File Server FTP CON,aee.inbound,12,Configured
+AEE OIC File Server FTP CON,aee.outbound,4,Configured
+AEE OIC File Server FTP CON,aee.util,2,Configured
+AEE OIC Internal REST CON,aee.extensions.aavm,1,Not provided
+AEE OIC Internal REST CON,aee.inbound,16,Configured
+AEE OIC Internal REST CON,aee.inbound2,1,Configured
+AEE OIC Internal REST CON,aee.maintainance,1,Configured
+AEE OIC Internal REST CON,aee.oic.util,2,Configured
+AEE OIC Internal REST CON,aee.outbound,10,Configured
+AEE OIC Internal REST CON,aee.util,7,Configured
+AEE OIC REST CON,aee.adhoc,6,Configured
+AEE OIC REST CON,aee.conversion,15,Configured
+AEE OIC REST CON,aee.extensions.aavm,30,Configured
+AEE OIC REST CON,aee.inbound,90,Configured
+AEE OIC REST CON,aee.inbound2,2,Configured
+AEE OIC REST CON,aee.malcloud,2,Configured
+AEE OIC REST CON,aee.objectstorage,3,Configured
+AEE OIC REST CON,aee.ofs.activities,7,Configured
+AEE OIC REST CON,aee.ofs.activities.status,2,Configured
+AEE OIC REST CON,aee.ofs.maximo.inbound,2,Configured
+AEE OIC REST CON,aee.ofs.tooltypes,1,Configured
+AEE OIC REST CON,aee.oic.util,2,Configured
+AEE OIC REST CON,aee.outbound,52,Configured
+AEE OIC REST CON,aee.util,23,Configured
+AEE OIC Timecard REST CON,aee.inbound,2,Configured
+AEE OIC Timecard REST CON,aee.outbound,3,Configured
+AEE Rest ObjectStorage CON,aee.util,1,Configured
+Mal ATP Cloud Trigger,aee.malcloud,3,Configured
