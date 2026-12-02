@@ -1,106 +1,1068 @@
-Connection Name,Package Name,Integration Count,Status
-AEE ADW FAWOWN DB CON,aee.faw.etl,24,Draft
-AEE ADW FDMOWN DB CON,aee.fdm.etl,2,Configured
-AEE AR Miscellaneous Receipt SOAP CON,aee.inbound,1,Configured
-AEE ATP DB CON,aee.adhoc,3,Configured
-AEE ATP DB CON,aee.conversion,5,Configured
-AEE ATP DB CON,aee.extensions.aavm,30,Configured
-AEE ATP DB CON,aee.inbound,104,Configured
-AEE ATP DB CON,aee.inbound2,2,Configured
-AEE ATP DB CON,aee.malcloud,1,Configured
-AEE ATP DB CON,aee.oic.util,1,Configured
-AEE ATP DB CON,aee.outbound,55,Configured
-AEE ATP DB CON,aee.util,11,Configured
-AEE ATP OFS DB CON,aee.ofs.activities,2,Configured
-AEE ATP OFS DB CON,aee.ofs.activities.status,1,Configured
-AEE ATP OFS DB CON,aee.ofs.servicerequest,1,Configured
-AEE ATP OFS DB CON,aee.ofs.tooltypes,1,Configured
-AEE ATP PaaS APPS DB CON,aee.faw.etl,1,Configured
-AEE ERP Adapter CON,aee.adhoc,2,Configured
-AEE ERP Adapter CON,aee.inbound,30,Configured
-AEE ERP Adapter CON,aee.inbound2,2,Configured
-AEE ERP Adapter CON,aee.outbound,2,Configured
-AEE ERP Adapter CON,aee.util,1,Configured
-AEE ERP Adapter OAuth CON,aee.conversion,4,Configured
-AEE ERP Adapter OAuth CON,aee.inbound,12,Configured
-AEE ERP Adapter OAuth CON,aee.outbound,1,Configured
-AEE ERP BI Report Schedule SOAP CON,aee.extensions.aavm,1,Configured
-AEE ERP BI Report Schedule SOAP CON,aee.inbound,4,Configured
-AEE ERP BI Report Schedule SOAP CON,aee.inbound2,1,Configured
-AEE ERP BI Report Schedule SOAP CON,aee.malcloud,1,Configured
-AEE ERP BI Report Schedule SOAP CON,aee.outbound,1,Configured
-AEE ERP BI Report Schedule SOAP CON,aee.util,4,Configured
-AEE ERP BI Reports External SOAP CON,aee.adhoc,1,Configured
-AEE ERP BI Reports External SOAP CON,aee.conversion,3,Configured
-AEE ERP BI Reports External SOAP CON,aee.extensions.aavm,2,Configured
-AEE ERP BI Reports External SOAP CON,aee.inbound,65,Configured
-AEE ERP BI Reports External SOAP CON,aee.inbound2,1,Configured
-AEE ERP BI Reports External SOAP CON,aee.malcloud,1,Configured
-AEE ERP BI Reports External SOAP CON,aee.outbound,39,Configured
-AEE ERP BI Reports External SOAP CON,aee.util,3,Configured
-AEE ERP BICC CON,aee.faw.etl,1,Locked
-AEE ERP ESS SOAP CON,aee.inbound,1,Locked
-AEE ERP FND File Import Export SOAP CON,aee.inbound,1,Configured
-AEE ERP HCM Adapter OAuth CON,aee.conversion,2,Configured
-AEE ERP HCM Adapter OAuth CON,aee.inbound,5,Configured
-AEE ERP REST CON,aee.adhoc,5,Configured
-AEE ERP REST CON,aee.conversion,9,Configured
-AEE ERP REST CON,aee.inbound,22,Configured
-AEE ERP REST CON,aee.inbound2,1,Configured
-AEE ERP REST CON,aee.outbound,1,Configured
-AEE ERP REST CON,aee.util,3,Configured
-AEE ERP UCM SOAP CON,aee.inbound,7,Configured
-AEE ERP UCM SOAP CON,aee.outbound,1,Configured
-AEE FAW BIP BURST CON,aee.faw.etl,1,Configured
-AEE FAW BIP CON,aee.faw.etl,1,Configured
-AEE FAW BIP CON,aee.fdm.etl,2,Configured
-AEE FAW FTP CON,aee.faw.etl,1,Draft
-AEE FAW LOOKUP REST CON,aee.faw.etl,17,Configured
-AEE FAW Object Storage CON,aee.faw.etl,2,Configured
-AEE FAW Object Storage CON,aee.fdm.etl,2,Configured
-AEE FAW Utility Service CON,aee.faw.etl,18,Configured
-AEE FAW Utility Service CON,aee.fdm.etl,2,Configured
-AEE FFS oAuth CON,aee.ofs.activities,7,Configured
-AEE FFS oAuth CON,aee.ofs.maximo.inbound,2,Configured
-AEE FFS oAuth Rest Conn,aee.ofs.activities,6,Configured
-AEE FFS oAuth Trigger Conn,aee.ofs.servicerequest,1,Configured
-AEE MQ CONN,aee.ofs.activities,3,Configured
-AEE MQ CONN,aee.ofs.activities.status,2,Configured
-AEE MQ CONN,aee.ofs.servicerequest,1,Configured
-AEE MULE REST CON,aee.inbound,3,Locked
-AEE MULE REST CON,aee.outbound,2,Locked
-AEE Mule ObjectStorage CON,aee.objectstorage,3,Configured
-AEE Mule ObjectStorage CON,aee.util,3,Configured
-AEE OCI Logging REST CON,aee.util,1,Locked
-AEE OCI Vault REST CON,aee.inbound,2,Locked
-AEE OIC File Server EDI FTP CON,aee.inbound,3,Locked
-AEE OIC File Server EDI FTP CON,aee.outbound,14,Locked
-AEE OIC File Server FTP CON,aee.conversion,17,Configured
-AEE OIC File Server FTP CON,aee.inbound,12,Configured
-AEE OIC File Server FTP CON,aee.outbound,4,Configured
-AEE OIC File Server FTP CON,aee.util,2,Configured
-AEE OIC Internal REST CON,aee.extensions.aavm,1,Not provided
-AEE OIC Internal REST CON,aee.inbound,16,Configured
-AEE OIC Internal REST CON,aee.inbound2,1,Configured
-AEE OIC Internal REST CON,aee.maintainance,1,Configured
-AEE OIC Internal REST CON,aee.oic.util,2,Configured
-AEE OIC Internal REST CON,aee.outbound,10,Configured
-AEE OIC Internal REST CON,aee.util,7,Configured
-AEE OIC REST CON,aee.adhoc,6,Configured
-AEE OIC REST CON,aee.conversion,15,Configured
-AEE OIC REST CON,aee.extensions.aavm,30,Configured
-AEE OIC REST CON,aee.inbound,90,Configured
-AEE OIC REST CON,aee.inbound2,2,Configured
-AEE OIC REST CON,aee.malcloud,2,Configured
-AEE OIC REST CON,aee.objectstorage,3,Configured
-AEE OIC REST CON,aee.ofs.activities,7,Configured
-AEE OIC REST CON,aee.ofs.activities.status,2,Configured
-AEE OIC REST CON,aee.ofs.maximo.inbound,2,Configured
-AEE OIC REST CON,aee.ofs.tooltypes,1,Configured
-AEE OIC REST CON,aee.oic.util,2,Configured
-AEE OIC REST CON,aee.outbound,52,Configured
-AEE OIC REST CON,aee.util,23,Configured
-AEE OIC Timecard REST CON,aee.inbound,2,Configured
-AEE OIC Timecard REST CON,aee.outbound,3,Configured
-AEE Rest ObjectStorage CON,aee.util,1,Configured
-Mal ATP Cloud Trigger,aee.malcloud,3,Configured
+import os
+import csv
+import time
+import json
+import argparse
+import threading
+import requests
+
+from pathlib import Path
+from datetime import datetime, timezone
+from collections import Counter
+from urllib.parse import quote
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dotenv import load_dotenv
+
+load_dotenv()
+
+# ==========================================================
+# CONFIGURATION
+# ==========================================================
+
+ENVIRONMENT = os.getenv("OIC_ENVIRONMENT", "DEV")
+BASE_URL = os.environ["OIC_BASE_URL"].rstrip("/")
+INSTANCE = os.environ["OIC_INSTANCE"]
+
+TOKEN_URL = os.environ["OIC_TOKEN_URL"]
+CLIENT_ID = os.environ["OIC_CLIENT_ID"]
+CLIENT_SECRET = os.environ["OIC_CLIENT_SECRET"]
+SCOPE = os.environ["OIC_SCOPE"]
+
+MAX_WORKERS = int(os.getenv("MAX_WORKERS", "5"))
+POLL_INTERVAL = int(os.getenv("POLL_INTERVAL", "15"))
+MAX_WAIT = int(os.getenv("MAX_WAIT_SECONDS", "900"))
+
+INPUT_FILE = os.getenv("INPUT_FILE", "integrations.csv")
+REPORT_DIR = Path(os.getenv("REPORT_DIRECTORY", "reports"))
+
+API_URL = f"{BASE_URL}/ic/api/integration/v1"
+
+TOKEN_LOCK = threading.Lock()
+PRINT_LOCK = threading.Lock()
+
+ACCESS_TOKEN = None
+TOKEN_EXPIRY = 0
+
+if min(MAX_WORKERS, POLL_INTERVAL, MAX_WAIT) <= 0:
+    raise ValueError("Execution settings must be positive")
+
+if not BASE_URL.startswith("https://"):
+    raise ValueError("OIC_BASE_URL must use HTTPS")
+
+if not TOKEN_URL.startswith("https://"):
+    raise ValueError("OIC_TOKEN_URL must use HTTPS")
+
+
+# ==========================================================
+# TIMESTAMP AND LOGGING
+# ==========================================================
+
+def timestamp():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def log(message):
+    with PRINT_LOCK:
+        print(
+            f"[{datetime.now():%Y-%m-%d %H:%M:%S}] {message}",
+            flush=True
+        )
+
+
+# ==========================================================
+# OAUTH TOKEN MANAGEMENT
+# ==========================================================
+
+def get_token():
+
+    global ACCESS_TOKEN, TOKEN_EXPIRY
+
+    with TOKEN_LOCK:
+
+        if ACCESS_TOKEN and time.time() < TOKEN_EXPIRY:
+            return ACCESS_TOKEN
+
+        response = requests.post(
+            TOKEN_URL,
+            auth=(CLIENT_ID, CLIENT_SECRET),
+            data={
+                "grant_type": "client_credentials",
+                "scope": SCOPE
+            },
+            timeout=30,
+            allow_redirects=False
+        )
+
+        if response.status_code != 200:
+            raise RuntimeError(
+                f"OAuth request failed: HTTP {response.status_code}"
+            )
+
+        data = response.json()
+
+        ACCESS_TOKEN = data["access_token"]
+
+        TOKEN_EXPIRY = (
+            time.time()
+            + max(0, int(data.get("expires_in", 3600)) - 60)
+        )
+
+        log("OAuth access token refreshed")
+
+        return ACCESS_TOKEN
+
+
+# ==========================================================
+# COMMON OIC REST API
+# ==========================================================
+
+def api_request(method, path, params=None, payload=None):
+
+    global ACCESS_TOKEN, TOKEN_EXPIRY
+
+    query = {"integrationInstance": INSTANCE}
+
+    if params:
+        query.update(params)
+
+    attempts = 4 if method == "GET" else 1
+
+    for attempt in range(attempts):
+
+        token = get_token()
+
+        headers = {
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/json",
+            "Content-Type": "application/json"
+        }
+
+        if method == "POST":
+            headers["X-HTTP-Method-Override"] = "PATCH"
+
+        try:
+            response = requests.request(
+                method,
+                f"{API_URL}{path}",
+                headers=headers,
+                params=query,
+                json=payload,
+                timeout=60,
+                allow_redirects=False
+            )
+
+        except requests.RequestException:
+
+            if attempt < attempts - 1:
+                time.sleep(3 * (attempt + 1))
+                continue
+
+            raise
+
+        if response.status_code == 401 and method == "GET":
+
+            with TOKEN_LOCK:
+                if ACCESS_TOKEN == token:
+                    ACCESS_TOKEN = None
+                    TOKEN_EXPIRY = 0
+
+            if attempt < attempts - 1:
+                continue
+
+        if response.status_code in (429, 502, 503, 504):
+
+            if attempt < attempts - 1:
+                time.sleep(5 * (attempt + 1))
+                continue
+
+        if not 200 <= response.status_code < 300:
+            raise RuntimeError(
+                f"{method} {path}: HTTP {response.status_code}"
+            )
+
+        return response
+
+    raise RuntimeError("API retry limit reached")
+
+
+# ==========================================================
+# DISCOVER ALL INTEGRATIONS
+# ==========================================================
+
+def discover_integrations():
+
+    integrations = []
+    offset = 0
+    limit = 100
+    seen_pages = set()
+
+    log("Discovering integrations from OIC")
+
+    while True:
+
+        response = api_request(
+            "GET",
+            "/integrations",
+            params={
+                "limit": limit,
+                "offset": offset,
+                "orderBy": "name"
+            }
+        )
+
+        data = response.json()
+        items = data.get("items", [])
+
+        if not items:
+            break
+
+        signature = json.dumps(
+            [(x.get("id"), x.get("version")) for x in items]
+        )
+
+        if signature in seen_pages:
+            raise RuntimeError("Repeated OIC pagination page")
+
+        seen_pages.add(signature)
+        integrations.extend(items)
+
+        log(f"Integrations discovered: {len(integrations)}")
+
+        offset += len(items)
+
+        more = data.get("hasMore", data.get("has-more"))
+        total = data.get("totalResults", data.get("total-results"))
+
+        if more is False:
+            break
+
+        if total is not None and offset >= int(total):
+            break
+
+        if more is None and total is None and len(items) < limit:
+            break
+
+    return integrations
+
+
+# ==========================================================
+# RESOLVE INTEGRATION NAME
+# ==========================================================
+
+def resolve_integration(name, inventory):
+
+    requested = name.strip().casefold()
+
+    matches = [
+        item for item in inventory
+        if requested in {
+            str(item.get("name", "")).strip().casefold(),
+            str(item.get("code", "")).strip().casefold()
+        }
+    ]
+
+    if not matches:
+        return None, "NOT_FOUND", "Integration name not found"
+
+    if len(matches) > 1:
+
+        candidates = "; ".join(
+            str(x.get("id") or
+                f"{x.get('code')}|{x.get('version')}")
+            for x in matches
+        )
+
+        return (
+            None,
+            "AMBIGUOUS",
+            f"Multiple matching integrations: {candidates}"
+        )
+
+    return matches[0], "FOUND", ""
+
+
+def integration_identifier(item):
+
+    identifier = str(item.get("id") or "")
+
+    if "|" in identifier:
+        return identifier
+
+    code = item.get("code") or identifier
+    version = item.get("version")
+
+    if not code or not version:
+        raise ValueError("Missing integration identifier or version")
+
+    return f"{code}|{version}"
+
+
+def integration_path(identifier):
+
+    return f"/integrations/{quote(identifier, safe='')}"
+
+
+# ==========================================================
+# INTEGRATION DETAILS
+# ==========================================================
+
+def get_details(identifier):
+
+    response = api_request(
+        "GET",
+        integration_path(identifier),
+        params={"expand": "connection.adapter"}
+    )
+
+    return response.json()
+
+
+def get_status(identifier):
+
+    response = api_request(
+        "GET",
+        integration_path(identifier)
+    )
+
+    return str(
+        response.json().get("status", "UNKNOWN")
+    ).upper()
+
+
+# ==========================================================
+# CONNECTION DISCOVERY
+# ==========================================================
+
+def discover_connections(details):
+
+    connections = {}
+
+    endpoints = details.get(
+        "endPoints",
+        details.get("endpoints", [])
+    )
+
+    for endpoint in endpoints or []:
+
+        connection = endpoint.get("connection") or {}
+
+        if not isinstance(connection, dict):
+            continue
+
+        conn_id = str(connection.get("id") or "")
+        conn_name = str(connection.get("name") or conn_id)
+
+        if not conn_id and not conn_name:
+            continue
+
+        key = conn_id or conn_name
+
+        adapter = (
+            connection.get("adapterType")
+            or connection.get("adapter")
+            or {}
+        )
+
+        if isinstance(adapter, dict):
+            adapter_name = (
+                adapter.get("displayName")
+                or adapter.get("name")
+                or adapter.get("id")
+                or ""
+            )
+        else:
+            adapter_name = str(adapter)
+
+        if key not in connections:
+
+            connections[key] = {
+                "connection_id": conn_id,
+                "connection_name": conn_name,
+                "adapter": adapter_name,
+                "connection_status": connection.get("status", ""),
+                "endpoint_roles": set()
+            }
+
+        role = endpoint.get("role") or endpoint.get("type")
+
+        if role:
+            connections[key]["endpoint_roles"].add(str(role))
+
+    result = []
+
+    for connection in connections.values():
+
+        connection["endpoint_roles"] = "; ".join(
+            sorted(connection["endpoint_roles"])
+        )
+
+        result.append(connection)
+
+    return sorted(
+        result,
+        key=lambda x: x["connection_name"]
+    )
+
+
+# ==========================================================
+# ACTIVATE / DEACTIVATE
+# ==========================================================
+
+def update_integration(identifier, target_status):
+
+    return api_request(
+        "POST",
+        integration_path(identifier),
+        params={"enableAsyncActivationMode": "true"},
+        payload={"status": target_status}
+    )
+
+
+# ==========================================================
+# ACTIVATION ERRORS
+# ==========================================================
+
+def get_activation_errors(identifier):
+
+    try:
+
+        response = api_request(
+            "GET",
+            f"{integration_path(identifier)}/activationErrors"
+        )
+
+        return response.text[:2000]
+
+    except Exception as exc:
+        return f"Activation error lookup unavailable: {exc}"
+
+
+# ==========================================================
+# STATUS DESCRIPTION
+# ==========================================================
+
+def describe_status(status, action):
+
+    normalized = status.replace("_", "")
+
+    if status == "ACTIVATED":
+        return "Activated"
+
+    if status == "CONFIGURED":
+        return "Deactivated / Configured"
+
+    if normalized == "ACTIVATIONINPROGRESS":
+        return "Activation in progress"
+
+    if normalized == "DEACTIVATIONINPROGRESS":
+        return "Deactivation in progress"
+
+    if normalized == "INPROGRESS":
+        return "Lifecycle operation in progress"
+
+    if "FAIL" in normalized:
+        return status
+
+    return status
+
+
+# ==========================================================
+# POLL UNTIL TARGET STATUS
+# ==========================================================
+
+def monitor_status(identifier, target, action, result):
+
+    deadline = time.monotonic() + MAX_WAIT
+
+    while True:
+
+        status = get_status(identifier)
+
+        result["final_status"] = status
+        result["status_verified"] = "YES"
+        result["last_status_check"] = timestamp()
+
+        log(f"{identifier} | {describe_status(status, action)}")
+
+        if status == target:
+            return "SUCCESS"
+
+        if "FAIL" in status:
+
+            if action == "activate":
+                result["error_message"] = get_activation_errors(
+                    identifier
+                )
+            else:
+                result["error_message"] = (
+                    "Deactivation failed; inspect OIC console"
+                )
+
+            return "FAILED"
+
+        remaining = deadline - time.monotonic()
+
+        if remaining <= 0:
+
+            result["error_message"] = (
+                "Monitoring timeout; operation may still be running"
+            )
+
+            return "TIMEOUT"
+
+        time.sleep(min(POLL_INTERVAL, remaining))
+
+
+# ==========================================================
+# PROCESS SINGLE INTEGRATION
+# ==========================================================
+
+def process_integration(name, inventory, action):
+
+    started = time.monotonic()
+    identifier = None
+    connections = []
+
+    result = {
+        "environment": ENVIRONMENT,
+        "oic_instance": INSTANCE,
+        "requested_name": name,
+        "integration_name": "",
+        "integration_id": "",
+        "version": "",
+        "package": "",
+        "action": action.upper(),
+        "initial_status": "UNKNOWN",
+        "final_status": "UNKNOWN",
+        "status_description": "Unknown",
+        "status_verified": "NO",
+        "result": "FAILED",
+        "connection_count": "",
+        "connection_names": "",
+        "connection_ids": "",
+        "connection_discovery_status": "NOT_ATTEMPTED",
+        "http_status": "",
+        "start_time": timestamp(),
+        "end_time": "",
+        "last_status_check": "",
+        "duration_seconds": 0,
+        "error_message": ""
+    }
+
+    try:
+
+        item, resolution, error = resolve_integration(
+            name, inventory
+        )
+
+        if item is None:
+
+            result["result"] = resolution
+            result["error_message"] = error
+
+            return result, connections
+
+        identifier = integration_identifier(item)
+
+        details = get_details(identifier)
+
+        result["integration_name"] = details.get(
+            "name", item.get("name", name)
+        )
+
+        result["integration_id"] = identifier
+        result["version"] = identifier.split("|", 1)[1]
+
+        result["package"] = (
+            details.get("packageName")
+            or details.get("package")
+            or item.get("packageName")
+            or item.get("package")
+            or ""
+        )
+
+        initial = str(
+            details.get("status", "UNKNOWN")
+        ).upper()
+
+        result["initial_status"] = initial
+        result["final_status"] = initial
+        result["status_verified"] = "YES"
+        result["last_status_check"] = timestamp()
+
+        connections = discover_connections(details)
+
+        result["connection_count"] = len(connections)
+
+        result["connection_names"] = "; ".join(
+            c["connection_name"] for c in connections
+        )
+
+        result["connection_ids"] = "; ".join(
+            c["connection_id"] for c in connections
+        )
+
+        result["connection_discovery_status"] = (
+            "RETRIEVED"
+            if connections
+            else "NO_CONNECTIONS_RETURNED"
+        )
+
+        log(
+            f"{name} | {initial} | "
+            f"Connections returned: {len(connections)}"
+        )
+
+        if action == "status":
+
+            result["result"] = "CHECKED"
+
+            return result, connections
+
+        target = (
+            "ACTIVATED"
+            if action == "activate"
+            else "CONFIGURED"
+        )
+
+        expected = (
+            "CONFIGURED"
+            if action == "activate"
+            else "ACTIVATED"
+        )
+
+        if initial == target:
+
+            result["result"] = "ALREADY_IN_TARGET_STATE"
+
+            return result, connections
+
+        normalized = initial.replace("_", "")
+
+        expected_progress = (
+            "ACTIVATIONINPROGRESS"
+            if action == "activate"
+            else "DEACTIVATIONINPROGRESS"
+        )
+
+        if normalized == expected_progress:
+
+            result["result"] = monitor_status(
+                identifier, target, action, result
+            )
+
+        elif initial != expected:
+
+            result["result"] = "SKIPPED"
+            result["error_message"] = (
+                f"Unexpected or ambiguous initial status: {initial}"
+            )
+
+        else:
+
+            result["status_verified"] = "NO"
+
+            response = update_integration(identifier, target)
+
+            result["http_status"] = response.status_code
+
+            log(f"{name} | {action.upper()} request accepted")
+
+            result["result"] = monitor_status(
+                identifier, target, action, result
+            )
+
+        # Refresh connections after the lifecycle operation.
+        try:
+
+            final_details = get_details(identifier)
+            connections = discover_connections(final_details)
+
+            result["connection_count"] = len(connections)
+
+            result["connection_names"] = "; ".join(
+                c["connection_name"] for c in connections
+            )
+
+            result["connection_ids"] = "; ".join(
+                c["connection_id"] for c in connections
+            )
+
+            result["connection_discovery_status"] = (
+                "RETRIEVED"
+                if connections
+                else "NO_CONNECTIONS_RETURNED"
+            )
+
+        except Exception:
+
+            result["connection_discovery_status"] = (
+                "INITIAL_METADATA_ONLY"
+            )
+
+    except Exception as exc:
+
+        result["result"] = "ERROR"
+        result["error_message"] = str(exc)
+        result["status_verified"] = "NO"
+
+        # Reconcile current state without resubmitting mutation.
+        if identifier:
+
+            try:
+
+                result["final_status"] = get_status(identifier)
+                result["status_verified"] = "YES"
+                result["last_status_check"] = timestamp()
+
+            except Exception:
+                pass
+
+    finally:
+
+        result["end_time"] = timestamp()
+
+        result["duration_seconds"] = round(
+            time.monotonic() - started, 2
+        )
+
+        result["status_description"] = describe_status(
+            result["final_status"], action
+        )
+
+    return result, connections
+
+
+# ==========================================================
+# READ INPUT CSV
+# ==========================================================
+
+def read_input(filename):
+
+    names = []
+    seen = set()
+
+    with open(filename, encoding="utf-8-sig", newline="") as file:
+
+        reader = csv.DictReader(file)
+
+        if "integration_name" not in (reader.fieldnames or []):
+
+            raise ValueError(
+                "CSV must contain an integration_name column"
+            )
+
+        for row in reader:
+
+            name = (row.get("integration_name") or "").strip()
+
+            if name and name.casefold() not in seen:
+
+                seen.add(name.casefold())
+                names.append(name)
+
+    if not names:
+        raise ValueError("No integration names supplied")
+
+    return names
+
+
+# ==========================================================
+# SAFE CSV WRITER
+# ==========================================================
+
+def csv_value(value):
+
+    if isinstance(value, str) and value.lstrip().startswith(
+        ("=", "+", "-", "@")
+    ):
+        return "'" + value
+
+    return value
+
+
+def write_csv(filename, rows, fields):
+
+    with open(
+        filename,
+        "w",
+        newline="",
+        encoding="utf-8-sig"
+    ) as file:
+
+        writer = csv.DictWriter(file, fieldnames=fields)
+
+        writer.writeheader()
+
+        for row in rows:
+
+            writer.writerow({
+                field: csv_value(row.get(field, ""))
+                for field in fields
+            })
+
+
+# ==========================================================
+# GENERATE TIMESTAMPED REPORTS
+# ==========================================================
+
+def generate_reports(results, mappings, action):
+
+    REPORT_DIR.mkdir(parents=True, exist_ok=True)
+
+    run_time = datetime.now(timezone.utc).strftime(
+        "%Y%m%d_%H%M%S_%fZ"
+    )
+
+    prefix = f"OIC_{ENVIRONMENT}_{action.upper()}"
+
+    integration_report = REPORT_DIR / (
+        f"{prefix}_{run_time}.csv"
+    )
+
+    connection_report = REPORT_DIR / (
+        f"{prefix}_CONNECTIONS_{run_time}.csv"
+    )
+
+    results.sort(
+        key=lambda x: x["requested_name"].casefold()
+    )
+
+    mappings.sort(
+        key=lambda x: (
+            x["integration_name"],
+            x["connection_name"]
+        )
+    )
+
+    write_csv(
+        integration_report,
+        results,
+        list(results[0].keys())
+    )
+
+    write_csv(
+        connection_report,
+        mappings,
+        [
+            "environment",
+            "integration_name",
+            "integration_id",
+            "version",
+            "package",
+            "final_status",
+            "connection_id",
+            "connection_name",
+            "adapter",
+            "connection_status",
+            "endpoint_roles"
+        ]
+    )
+
+    return integration_report, connection_report
+
+
+# ==========================================================
+# MAIN PROGRAM
+# ==========================================================
+
+def main():
+
+    parser = argparse.ArgumentParser(
+        description="OIC Bulk Integration Lifecycle Manager"
+    )
+
+    parser.add_argument(
+        "action",
+        choices=["activate", "deactivate", "status"]
+    )
+
+    parser.add_argument(
+        "--file",
+        default=INPUT_FILE
+    )
+
+    parser.add_argument(
+        "--execute",
+        action="store_true"
+    )
+
+    args = parser.parse_args()
+
+    action = args.action
+
+    if action != "status" and not args.execute:
+
+        log("Dry run enabled. No changes will be made.")
+        action = "status"
+
+    names = read_input(args.file)
+
+    log(f"Environment: {ENVIRONMENT}")
+    log(f"OIC Instance: {INSTANCE}")
+    log(f"Action: {action.upper()}")
+    log(f"Input integrations: {len(names)}")
+    log(f"Parallel workers: {MAX_WORKERS}")
+
+    inventory = discover_integrations()
+
+    # Deduplicate names that resolve to the same identifier.
+    unique_names = []
+    identifiers = set()
+
+    for name in names:
+
+        item, _, _ = resolve_integration(name, inventory)
+
+        if item is not None:
+
+            try:
+                identifier = integration_identifier(item)
+            except ValueError:
+                unique_names.append(name)
+                continue
+
+            if identifier in identifiers:
+
+                log(f"Duplicate integration reference skipped: {name}")
+                continue
+
+            identifiers.add(identifier)
+
+        unique_names.append(name)
+
+    results = []
+    mappings = []
+
+    with ThreadPoolExecutor(
+        max_workers=MAX_WORKERS
+    ) as executor:
+
+        futures = [
+            executor.submit(
+                process_integration,
+                name,
+                inventory,
+                action
+            )
+            for name in unique_names
+        ]
+
+        for future in as_completed(futures):
+
+            result, connections = future.result()
+
+            results.append(result)
+
+            for connection in connections:
+
+                mappings.append({
+                    "environment": ENVIRONMENT,
+                    "integration_name": result["integration_name"],
+                    "integration_id": result["integration_id"],
+                    "version": result["version"],
+                    "package": result["package"],
+                    "final_status": result["final_status"],
+                    **connection
+                })
+
+            log(
+                f"COMPLETED | {result['requested_name']} | "
+                f"{result['final_status']} | {result['result']}"
+            )
+
+    reports = generate_reports(results, mappings, action)
+
+    outcomes = Counter(r["result"] for r in results)
+    statuses = Counter(r["final_status"] for r in results)
+
+    print("\n" + "=" * 65)
+    print("OIC BULK EXECUTION SUMMARY")
+    print("=" * 65)
+
+    print(f"Environment       : {ENVIRONMENT}")
+    print(f"Action            : {action.upper()}")
+    print(f"Total integrations: {len(results)}")
+    print(f"Connection references: {len(mappings)}")
+
+    print("\nEXECUTION RESULTS")
+
+    for key, value in sorted(outcomes.items()):
+        print(f"{key:35}: {value}")
+
+    print("\nFINAL INTEGRATION STATUS")
+
+    for key, value in sorted(statuses.items()):
+        print(f"{key:35}: {value}")
+
+    print("\nGENERATED REPORTS")
+
+    for report in reports:
+        print(report)
+
+    success = {
+        "SUCCESS",
+        "ALREADY_IN_TARGET_STATE",
+        "CHECKED"
+    }
+
+    if any(r["result"] not in success for r in results):
+        return 1
+
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+1
+
+Check integration inventory
+
+python oic_bulk_manager.py status
+
+2
+
+Deactivate in parallel
+
+python oic_bulk_manager.py deactivate --execute
+
+3
+
+Make connection changes
+
+OIC Console
+
+4
+
+Activate in parallel
+
+python oic_bulk_manager.py activate --execute
+
+5
+
+Final verification
+
+python oic_bulk_manager.py status
+
+
+# OIC Environment
+OIC_ENVIRONMENT=DEV
+OIC_BASE_URL=https://your-oic-design-host
+OIC_INSTANCE=your-oic-instance
+
+# OAuth Authentication
+OIC_TOKEN_URL=https://your-identity-domain/oauth2/v1/token
+OIC_CLIENT_ID=your-client-id
+OIC_CLIENT_SECRET=your-client-secret
+OIC_SCOPE=your-oic-resource-scope
+
+# Parallel Execution
+MAX_WORKERS=5
+
+# Status Monitoring
+POLL_INTERVAL=15
+MAX_WAIT_SECONDS=900
+
+# Input and Output
+INPUT_FILE=integrations.csv
+REPORT_DIRECTORY=reports
